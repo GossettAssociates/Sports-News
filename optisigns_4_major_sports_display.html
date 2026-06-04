@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4 Major Sports Live Display</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0d1b2f;
+      --panel2: #12263f;
+      --accent: #e51b23;
+      --accent2: #36a3ff;
+      --text: #f5f8ff;
+      --muted: #9fb3cc;
+      --good: #3ddc97;
+      --line: rgba(255,255,255,.12);
+      --shadow: 0 18px 45px rgba(0,0,0,.35);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: Arial, Helvetica, sans-serif; }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(54,163,255,.18), transparent 30%),
+        radial-gradient(circle at 95% 5%, rgba(229,27,35,.18), transparent 26%),
+        linear-gradient(135deg, #07111f 0%, #0a1830 55%, #050910 100%);
+      z-index: -2;
+    }
+
+    .app { height: 100vh; display: grid; grid-template-rows: 76px 1fr 118px; }
+
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 34px;
+      background: rgba(3,9,18,.76);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-mark { width: 46px; height: 46px; border-radius: 10px; background: linear-gradient(135deg, var(--accent), #9f1017); display: grid; place-items: center; font-weight: 900; letter-spacing: -2px; font-size: 23px; box-shadow: var(--shadow); }
+    .brand h1 { margin: 0; font-size: 27px; letter-spacing: .5px; text-transform: uppercase; }
+    .brand p { margin: 2px 0 0; color: var(--muted); font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; }
+
+    .clock { text-align: right; }
+    .clock .time { font-size: 25px; font-weight: 800; }
+    .clock .date { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 1.1px; }
+
+    .main { padding: 26px 34px 20px; display: grid; grid-template-columns: 1.55fr .85fr; gap: 24px; min-height: 0; }
+
+    .hero, .headline-panel { background: rgba(13,27,47,.82); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); overflow: hidden; min-height: 0; }
+
+    .hero { display: grid; grid-template-rows: 1fr auto; position: relative; }
+    .hero-image { position: absolute; inset: 0; background-size: cover; background-position: center; filter: saturate(1.08); opacity: .88; transition: background-image .8s ease; }
+    .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(3,9,18,.95) 0%, rgba(3,9,18,.70) 42%, rgba(3,9,18,.14) 100%), linear-gradient(0deg, rgba(3,9,18,.86) 0%, rgba(3,9,18,0) 52%); }
+    .hero-content { position: relative; z-index: 1; padding: 44px 46px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; }
+    .league-pill { display: inline-flex; align-items: center; width: fit-content; padding: 8px 13px; background: var(--accent); color: white; border-radius: 999px; font-weight: 900; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 18px; }
+    .hero h2 { margin: 0; font-size: clamp(42px, 4.4vw, 75px); line-height: .96; letter-spacing: -2.2px; max-width: 960px; text-shadow: 0 6px 18px rgba(0,0,0,.55); }
+    .hero p { margin: 20px 0 0; max-width: 850px; color: #d7e4f5; font-size: clamp(18px, 1.55vw, 26px); line-height: 1.25; }
+    .hero-meta { position: relative; z-index: 1; padding: 16px 46px 26px; color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; gap: 20px; }
+
+    .headline-panel { padding: 22px; display: flex; flex-direction: column; }
+    .section-title { display: flex; align-items: center; justify-content: space-between; padding-bottom: 15px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .section-title h3 { margin: 0; font-size: 21px; text-transform: uppercase; letter-spacing: .9px; }
+    .section-title span { color: var(--muted); font-size: 13px; }
+    .headline-list { display: flex; flex-direction: column; gap: 11px; overflow: hidden; }
+    .headline { background: rgba(255,255,255,.045); border: 1px solid rgba(255,255,255,.075); border-radius: 15px; padding: 13px 14px; min-height: 86px; display: grid; grid-template-columns: 52px 1fr; gap: 13px; align-items: center; }
+    .headline .tag { width: 52px; height: 52px; border-radius: 12px; display: grid; place-items: center; font-weight: 900; color: white; background: linear-gradient(135deg, var(--panel2), #1d4470); font-size: 13px; }
+    .headline strong { display: block; font-size: 18px; line-height: 1.12; margin-bottom: 6px; }
+    .headline small { color: var(--muted); font-size: 12px; }
+
+    .scorebar { background: #030812; border-top: 1px solid var(--line); display: grid; grid-template-rows: 36px 82px; overflow: hidden; }
+    .scorebar-header { display: flex; align-items: center; gap: 14px; padding: 0 22px; background: linear-gradient(90deg, var(--accent), #8d1118); font-weight: 900; text-transform: uppercase; letter-spacing: .9px; }
+    .live-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--good); box-shadow: 0 0 14px var(--good); animation: pulse 1.35s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .55; transform: scale(.72); } }
+
+    .ticker-wrap { overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+    .ticker { display: inline-flex; align-items: center; min-width: max-content; animation: scroll 72s linear infinite; }
+    .ticker:hover { animation-play-state: paused; }
+    @keyframes scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+    .game { display: inline-grid; grid-template-columns: auto auto auto; gap: 13px; align-items: center; padding: 0 26px; height: 82px; border-right: 1px solid var(--line); }
+    .game-league { color: white; background: var(--panel2); border: 1px solid var(--line); padding: 6px 9px; border-radius: 8px; font-weight: 900; font-size: 13px; min-width: 42px; text-align: center; }
+    .teams { display: grid; gap: 3px; min-width: 245px; }
+    .team { display: flex; justify-content: space-between; gap: 12px; align-items: center; font-size: 18px; font-weight: 800; }
+    .team .score { font-size: 22px; color: #fff; min-width: 38px; text-align: right; }
+    .status { color: var(--muted); font-size: 15px; font-weight: 700; min-width: 88px; text-align: right; }
+
+    .loading { color: var(--muted); font-weight: 700; padding: 20px; }
+    .source-note { position: fixed; right: 18px; bottom: 124px; color: rgba(255,255,255,.42); font-size: 11px; z-index: 5; }
+
+    @media (max-width: 1100px) {
+      .main { grid-template-columns: 1fr; }
+      .headline-panel { display: none; }
+      .hero h2 { font-size: 46px; }
+      .hero p { font-size: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">4S</div>
+        <div>
+          <h1>Major League Sports Desk</h1>
+          <p>NFL • NBA • MLB • NHL</p>
+        </div>
+      </div>
+      <div class="clock">
+        <div class="time" id="time">--:--</div>
+        <div class="date" id="date">Loading</div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="hero" id="hero">
+        <div class="hero-image" id="heroImage"></div>
+        <div class="hero-content">
+          <div class="league-pill" id="heroLeague">LIVE NEWS</div>
+          <h2 id="heroTitle">Loading latest headlines…</h2>
+          <p id="heroDesc">Scores and headlines will update automatically.</p>
+        </div>
+        <div class="hero-meta">
+          <span id="heroSource">Source: ESPN public feeds</span>
+          <span id="lastUpdated">Updating…</span>
+        </div>
+      </section>
+
+      <aside class="headline-panel">
+        <div class="section-title">
+          <h3>Top Headlines</h3>
+          <span>Auto-refreshing</span>
+        </div>
+        <div class="headline-list" id="headlineList">
+          <div class="loading">Loading headlines…</div>
+        </div>
+      </aside>
+    </main>
+
+    <section class="scorebar">
+      <div class="scorebar-header"><span class="live-dot"></span> Live Scoreboard</div>
+      <div class="ticker-wrap"><div class="ticker" id="ticker"><div class="loading">Loading scores…</div></div></div>
+    </section>
+  </div>
+
+  <div class="source-note">Data source: ESPN public site feeds. Not affiliated with ESPN.</div>
+
+  <script>
+    // Set to true if your player/network blocks direct browser fetches to ESPN.
+    // Then put your proxy URL below, such as: https://your-domain.com/proxy?url=
+    const USE_PROXY = false;
+    const PROXY_PREFIX = "";
+
+    const REFRESH_MS = 180000;      // refresh data every 3 minutes
+    const HERO_ROTATE_MS = 12000;   // rotate main story every 12 seconds
+    const MAX_HEADLINES = 12;
+
+    const LEAGUES = [
+      { key: "NFL", sport: "football", league: "nfl", color: "#0b5cab" },
+      { key: "NBA", sport: "basketball", league: "nba", color: "#1d428a" },
+      { key: "MLB", sport: "baseball", league: "mlb", color: "#002d72" },
+      { key: "NHL", sport: "hockey", league: "nhl", color: "#111111" }
+    ];
+
+    let headlines = [];
+    let heroIndex = 0;
+    let heroTimer = null;
+
+    function apiUrl(path) {
+      const url = `https://site.api.espn.com/apis/site/v2/sports/${path}`;
+      return USE_PROXY ? PROXY_PREFIX + encodeURIComponent(url) : url;
+    }
+
+    function safeText(value, fallback = "") {
+      return (value || fallback || "").toString().replace(/[<>]/g, "");
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("time").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      document.getElementById("date").textContent = now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" });
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    }
+
+    function getImage(article) {
+      return article?.images?.[0]?.url || article?.images?.[1]?.url || "";
+    }
+
+    async function loadNews() {
+      const all = [];
+      await Promise.allSettled(LEAGUES.map(async (lg) => {
+        const data = await fetchJson(apiUrl(`${lg.sport}/${lg.league}/news`));
+        const articles = data.articles || [];
+        articles.slice(0, 8).forEach(a => {
+          all.push({
+            league: lg.key,
+            title: a.headline || a.title || "Sports headline",
+            desc: a.description || a.story || "Tap into the latest league updates.",
+            source: a.source || "ESPN",
+            image: getImage(a),
+            published: a.published || a.lastModified || "",
+            link: a.links?.web?.href || ""
+          });
+        });
+      }));
+
+      headlines = all
+        .filter(a => a.title)
+        .sort((a,b) => new Date(b.published || 0) - new Date(a.published || 0))
+        .slice(0, MAX_HEADLINES);
+
+      if (!headlines.length) headlines = fallbackHeadlines();
+      renderHero();
+      renderHeadlineList();
+    }
+
+    function renderHero() {
+      if (!headlines.length) return;
+      const story = headlines[heroIndex % headlines.length];
+      document.getElementById("heroLeague").textContent = story.league + " NEWS";
+      document.getElementById("heroTitle").textContent = safeText(story.title);
+      document.getElementById("heroDesc").textContent = safeText(story.desc, "Latest update from around the league.");
+      document.getElementById("heroSource").textContent = `Source: ${safeText(story.source, "ESPN")}`;
+      document.getElementById("heroImage").style.backgroundImage = story.image
+        ? `url('${story.image.replace(/'/g, "%27")}')`
+        : "linear-gradient(135deg, #12263f, #07111f)";
+      document.getElementById("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    }
+
+    function rotateHero() {
+      heroIndex = (heroIndex + 1) % Math.max(headlines.length, 1);
+      renderHero();
+    }
+
+    function renderHeadlineList() {
+      const list = document.getElementById("headlineList");
+      list.innerHTML = headlines.slice(0, 7).map(h => `
+        <div class="headline">
+          <div class="tag">${safeText(h.league)}</div>
+          <div>
+            <strong>${safeText(h.title)}</strong>
+            <small>${safeText(h.source, "ESPN")}</small>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function loadScores() {
+      const games = [];
+      await Promise.allSettled(LEAGUES.map(async (lg) => {
+        const data = await fetchJson(apiUrl(`${lg.sport}/${lg.league}/scoreboard`));
+        (data.events || []).forEach(ev => {
+          const comp = ev.competitions?.[0];
+          const teams = comp?.competitors || [];
+          if (teams.length < 2) return;
+          const away = teams.find(t => t.homeAway === "away") || teams[0];
+          const home = teams.find(t => t.homeAway === "home") || teams[1];
+          games.push({
+            league: lg.key,
+            away: away.team?.abbreviation || away.team?.shortDisplayName || "AWAY",
+            home: home.team?.abbreviation || home.team?.shortDisplayName || "HOME",
+            awayScore: away.score ?? "",
+            homeScore: home.score ?? "",
+            status: comp?.status?.type?.shortDetail || ev.status?.type?.shortDetail || ev.date || "Scheduled",
+            date: ev.date || ""
+          });
+        });
+      }));
+
+      const sorted = games.sort((a,b) => new Date(a.date || 0) - new Date(b.date || 0));
+      renderTicker(sorted.length ? sorted : fallbackScores());
+    }
+
+    function renderTicker(games) {
+      const ticker = document.getElementById("ticker");
+      const itemHtml = games.map(g => `
+        <div class="game">
+          <div class="game-league">${safeText(g.league)}</div>
+          <div class="teams">
+            <div class="team"><span>${safeText(g.away)}</span><span class="score">${safeText(g.awayScore, "-")}</span></div>
+            <div class="team"><span>${safeText(g.home)}</span><span class="score">${safeText(g.homeScore, "-")}</span></div>
+          </div>
+          <div class="status">${safeText(g.status)}</div>
+        </div>
+      `).join("");
+      // Duplicate content for seamless infinite scroll.
+      ticker.innerHTML = itemHtml + itemHtml;
+    }
+
+    function fallbackHeadlines() {
+      return [
+        { league: "NFL", title: "NFL headlines will appear here", desc: "Connect the display to the internet to load the latest football news.", source: "Display fallback" },
+        { league: "NBA", title: "NBA headlines will appear here", desc: "The main story panel rotates through the newest league headlines.", source: "Display fallback" },
+        { league: "MLB", title: "MLB headlines will appear here", desc: "The right column shows supporting stories and quick updates.", source: "Display fallback" },
+        { league: "NHL", title: "NHL headlines will appear here", desc: "Scores continue to scroll along the bottom ticker.", source: "Display fallback" }
+      ];
+    }
+
+    function fallbackScores() {
+      return LEAGUES.map(lg => ({ league: lg.key, away: "TBD", home: "TBD", awayScore: "-", homeScore: "-", status: "No games listed" }));
+    }
+
+    async function refreshAll() {
+      await Promise.allSettled([loadNews(), loadScores()]);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    refreshAll();
+    setInterval(refreshAll, REFRESH_MS);
+    heroTimer = setInterval(rotateHero, HERO_ROTATE_MS);
+  </script>
+</body>
+</html>
